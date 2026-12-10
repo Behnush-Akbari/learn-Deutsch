@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مرورگر واژگان آلمانی ÖSD B2 | پک A1 تا B2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">ÖSD</div>
+        <div>
+          <h1>بانک واژگان آلمانی ÖSD B2</h1>
+          <p class="brand-sub">کلمات پرتکرار آزمونی A1 تا B2 با آرتیکل، جمع، مترادف و متضاد</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnAddWord" class="btn btn-secondary" title="افزودن کلمه جدید یا ایمپورت">
+          <span>+ افزودن / ایمپورت</span>
+        </button>
+        <button id="btnTheme" class="btn btn-icon" title="تغییر تم روشن/تاریک" aria-label="تغییر تم">
+          🌙
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Mode Tabs: Daily vs Level Packs -->
+    <nav class="main-nav" aria-label="حالت‌های برنامه">
+      <button class="nav-pill active" data-mode="daily">
+        <span class="pill-title">برنامه روزانه</span>
+        <span class="pill-badge" id="dailyTargetBadge">۳۰۰ کلمه (A1-B2)</span>
+      </button>
+      <button class="nav-pill" data-mode="pack" data-level="A1">
+        <span class="pill-title">پک تمام کلمات A1</span>
+        <span class="pill-count" id="countA1">0</span>
+      </button>
+      <button class="nav-pill" data-mode="pack" data-level="A2">
+        <span class="pill-title">پک تمام کلمات A2</span>
+        <span class="pill-count" id="countA2">0</span>
+      </button>
+      <button class="nav-pill" data-mode="pack" data-level="B1">
+        <span class="pill-title">پک تمام کلمات B1</span>
+        <span class="pill-count" id="countB1">0</span>
+      </button>
+      <button class="nav-pill" data-mode="pack" data-level="B2">
+        <span class="pill-title">پک تمام کلمات B2</span>
+        <span class="pill-count" id="countB2">0</span>
+      </button>
+      <button class="nav-pill nav-pill-library" data-mode="library">
+        <span class="pill-title">📚 لایبرری من</span>
+        <span class="pill-count" id="countLibrary">۰</span>
+      </button>
+    </nav>
+
+    <!-- Progress & Controls Bar -->
+    <section class="dashboard-bar">
+      <div class="progress-card">
+        <div class="progress-header">
+          <span id="deckTitle">برنامه روزانه ۳۰۰ کلمه (A1 تا B2)</span>
+          <span id="progressText">۰ از ۰ بلد شد</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="statsKnown">بلد شده: ۰</span>
+          <span id="statsReview">نیاز به مرور: ۰</span>
+          <span id="statsRemaining">باقی‌مانده: ۰</span>
+        </div>
+      </div>
+
+      <div class="daily-settings" id="dailyControls">
+        <label for="dailyGoalSelect">هدف روزانه:</label>
+        <select id="dailyGoalSelect">
+          <option value="100">۱۰۰ کلمه</option>
+          <option value="200">۲۰۰ کلمه</option>
+          <option value="300" selected>۳۰۰ کلمه</option>
+          <option value="400">۴۰۰ کلمه</option>
+        </select>
+        <button id="btnRegenerateDaily" class="btn btn-secondary btn-sm" title="ساخت لیست جدید برای امروز">
+          🔄 لیست جدید امروز
+        </button>
+      </div>
+
+      <div class="exam-cta-wrap">
+        <button id="btnStartPackExam" class="btn btn-primary">
+          📝 آزمون پایان ۳۰۰ کلمه
+        </button>
+      </div>
+    </section>
+
+    <!-- Filters & View Switcher -->
+    <section class="toolbar">
+      <div class="filters">
+        <input type="search" id="searchInput" class="search-input" placeholder="جستجوی کلمه آلمانی یا معنی فارسی..." />
+        <select id="posFilter" aria-label="فیلتر نوع کلمه">
+          <option value="all">همه نقش‌ها</option>
+          <option value="Nomen">اسم (Nomen)</option>
+          <option value="Verb">فعل (Verb)</option>
+          <option value="Adjektiv">صفت (Adjektiv)</option>
+          <option value="Adverb">قید (Adverb)</option>
+          <option value="Konnektor">ربط‌دهنده (Konnektor)</option>
+        </select>
+        <select id="statusFilter" aria-label="فیلتر وضعیت یادگیری">
+          <option value="all">همه وضعیت‌ها</option>
+          <option value="unseen">جدید / یادنگرفته</option>
+          <option value="review">نیاز به مرور</option>
+          <option value="known">بلد شدم</option>
+        </select>
+      </div>
+
+      <div class="view-switcher" role="tablist" aria-label="نحوه نمایش">
+        <button class="view-btn active" data-view="flashcard">🃏 فلش‌کارت</button>
+        <button class="view-btn" data-view="list">📋 لیست سریع</button>
+        <button class="view-btn" data-view="quiz">🎯 آزمون</button>
+      </div>
+    </section>
+
+    <!-- Article Legend -->
+    <div class="legend-bar">
+      <span>راهنمای رنگ آرتیکل:</span>
+      <span class="legend-item der">der (مذکر)</span>
+      <span class="legend-item die">die (مونث)</span>
+      <span class="legend-item das">das (خنثی)</span>
+      <span class="legend-item other">فعل / صفت / قید / ربط‌دهنده</span>
+    </div>
+
+    <!-- Main Content Area -->
+    <main id="mainContent">
+      <!-- 1. Flashcard View -->
+      <section id="flashcardView" class="view-section active">
+        <div class="flashcard-stage">
+          <div id="flashcard" class="flashcard" tabindex="0" role="button" aria-label="کلیک برای برگرداندن کارت">
+            <div class="card-face card-front">
+              <div class="card-corner-badges">
+                <span class="level-badge" id="fcLevel">B2</span>
+                <span class="pos-badge" id="fcPos">Nomen</span>
+              </div>
+              <button class="speak-btn" id="fcSpeakFront" type="button" title="پخش تلفظ آلمانی (کلید S)">🔊</button>
+
+              <div class="card-word-wrap" dir="ltr">
+                <span class="card-article" id="fcArticle"></span>
+                <h2 class="card-word" id="fcWord">—</h2>
+              </div>
+              <p class="card-hint">برای دیدن معنی، جمع، مترادف و متضاد کلیک کنید (یا Space بزنید)</p>
+            </div>
+
+            <div class="card-face card-back">
+              <div class="card-corner-badges">
+                <span class="level-badge" id="fcLevelBack">B2</span>
+                <span class="pos-badge" id="fcPosBack">Nomen</span>
+              </div>
+              <button class="speak-btn" id="fcSpeakBack" type="button" title="پخش تلفظ آلمانی (کلید S)">🔊</button>
+
+              <div class="back-header" dir="ltr">
+                <span class="card-article-sm" id="fcArticleBack"></span>
+                <span class="back-word" id="fcWordBack">—</span>
+              </div>
+
+              <div class="back-meaning" id="fcMeaning">—</div>
+
+              <div class="back-details">
+                <div class="detail-row">
+                  <span class="detail-label" id="fcPluralLabel">جمع / صرف:</span>
+                  <span class="detail-val" dir="ltr" id="fcPlural">—</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-label">مترادف (Synonym):</span>
+                  <span class="detail-val" dir="ltr" id="fcSynonyms">—</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-label">متضاد (Antonym):</span>
+                  <span class="detail-val" dir="ltr" id="fcAntonyms">—</span>
+                </div>
+                <div class="detail-row example-row">
+                  <span class="detail-label">مثال آزمونی:</span>
+                  <span class="detail-val example-text" dir="ltr" id="fcExample">—</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flashcard-controls">
+            <button id="btnPrevCard" class="btn btn-secondary" title="قبلی (فلش چپ)">← قبلی</button>
+            <button id="btnMarkReview" class="btn btn-warning" title="نیاز به مرور (کلید 1)">🔁 نیاز به مرور</button>
+            <button id="btnToggleLibrary" class="btn btn-library" title="ذخیره در لایبرری برای مطالعه بعدی (کلید L)">📚 ذخیره در لایبرری</button>
+            <button id="btnMarkKnown" class="btn btn-success" title="بلد شدم (کلید 2)">✓ بلد شدم</button>
+            <button id="btnNextCard" class="btn btn-secondary" title="بعدی (فلش راست)">بعدی →</button>
+          </div>
+          <div class="card-counter" id="fcCounter">کارت ۱ از ۰</div>
+        </div>
+      </section>
+
+      <!-- 2. Quick List View -->
+      <section id="listView" class="view-section">
+        <div class="list-toolbar">
+          <label class="toggle-label">
+            <input type="checkbox" id="hideMeaningsToggle" />
+            <span>مخفی کردن معنی فارسی (برای مرور سریع و خودآزمایی)</span>
+          </label>
+          <span class="list-count" id="listCountLabel">۰ کلمه</span>
+        </div>
+        <div id="wordListContainer" class="word-list"></div>
+      </section>
+
+      <!-- 3. Exam / Quiz View -->
+      <section id="quizView" class="view-section">
+        <div class="quiz-card" id="quizActiveCard">
+          <div class="quiz-top-bar">
+            <div class="quiz-title-wrap">
+              <strong id="examModeTitle">آزمون پایان پک</strong>
+              <span class="quiz-type-badge" id="quizTypeBadge">معنی کلمه</span>
+            </div>
+            <div class="quiz-controls-inline">
+              <select id="examLengthSelect" aria-label="تعداد سوالات آزمون">
+                <option value="10">۱۰ سوال</option>
+                <option value="20" selected>۲۰ سوال</option>
+                <option value="30">۳۰ سوال</option>
+              </select>
+              <button id="btnRestartExam" class="btn btn-secondary btn-sm">شروع مجدد</button>
+            </div>
+          </div>
+
+          <div class="progress-track exam-progress-track">
+            <div class="progress-fill" id="examProgressFill" style="width: 0%"></div>
+          </div>
+
+          <div class="quiz-header">
+            <span class="level-badge" id="quizLevel">B1</span>
+            <span id="quizCounter">سوال ۱ از ۲۰</span>
+            <span id="quizScore">امتیاز: ۰ / ۰</span>
+          </div>
+
+          <div class="quiz-prompt" dir="ltr">
+            <span class="card-article-sm" id="quizArticle"></span>
+            <span id="quizWord">—</span>
+            <button class="speak-btn-inline" id="quizSpeak" type="button" title="تلفظ">🔊</button>
+          </div>
+          <p class="quiz-sub" id="quizSubPrompt">معنی درست فارسی را انتخاب کنید:</p>
+          <div id="quizOptions" class="quiz-options"></div>
+          <div class="quiz-footer">
+            <span id="quizFeedback"></span>
+            <button id="btnNextQuiz" class="btn btn-primary" style="display:none;">سوال بعدی ←</button>
+          </div>
+        </div>
+
+        <!-- Exam Result Summary -->
+        <div class="quiz-card exam-result-card" id="examResultCard" style="display:none;">
+          <div class="result-header">
+            <div class="result-badge" id="resultStatusBadge">قبول شدی!</div>
+            <h2 id="resultTitle">کارنامه آزمون</h2>
+            <p id="resultScoreText" class="result-score-big">۰٪</p>
+            <p id="resultMetaText" class="brand-sub"></p>
+          </div>
+
+          <div id="wrongListWrap" class="wrong-list-wrap" style="display:none;">
+            <div class="wrong-list-header">
+              <strong>کلمات نیازمند مرور (پاسخ‌های اشتباه):</strong>
+              <div class="wrong-list-btns">
+                <button id="btnAddWrongToLibrary" class="btn btn-library btn-sm">📚 افزودن به لایبرری</button>
+                <button id="btnAddWrongToReview" class="btn btn-warning btn-sm">🔁 افزودن به لیست مرور</button>
+              </div>
+            </div>
+            <div id="wrongListItems" class="wrong-list-items"></div>
+          </div>
+
+          <div class="result-actions">
+            <button id="btnRetakeExam" class="btn btn-primary">🔄 آزمون جدید از همین بخش</button>
+            <button id="btnBackToCards" class="btn btn-secondary">🃏 بازگشت به فلش‌کارت</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add / Import Modal -->
+  <div id="wordModal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 id="modalTitle">افزودن کلمه یا ایمپورت لیست</h3>
+        <button id="btnCloseModal" class="btn btn-icon" aria-label="بستن">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-tabs">
+          <button class="modal-tab active" data-tab="single">افزودن تکی</button>
+          <button class="modal-tab" data-tab="import">ایمپورت JSON</button>
+        </div>
+
+        <form id="addWordForm" class="modal-panel active">
+          <div class="form-grid">
+            <div>
+              <label>سطح</label>
+              <select id="newLevel" required>
+                <option value="A1">A1</option>
+                <option value="A2">A2</option>
+                <option value="B1">B1</option>
+                <option value="B2" selected>B2</option>
+              </select>
+            </div>
+            <div>
+              <label>نوع کلمه</label>
+              <select id="newPos" required>
+                <option value="Nomen">اسم (Nomen)</option>
+                <option value="Verb">فعل (Verb)</option>
+                <option value="Adjektiv">صفت (Adjektiv)</option>
+                <option value="Adverb">قید (Adverb)</option>
+                <option value="Konnektor">ربط‌دهنده (Konnektor)</option>
+              </select>
+            </div>
+            <div>
+              <label>آرتیکل (برای اسم)</label>
+              <select id="newArticle">
+                <option value="">ندارد</option>
+                <option value="der">der</option>
+                <option value="die">die</option>
+                <option value="das">das</option>
+              </select>
+            </div>
+            <div>
+              <label>کلمه آلمانی</label>
+              <input type="text" id="newWord" dir="ltr" placeholder="e.g. Entscheidung" required />
+            </div>
+          </div>
+          <label>معنی فارسی</label>
+          <input type="text" id="newMeaning" placeholder="مثلاً: تصمیم، تصمیم‌گیری" required />
+
+          <div class="form-grid-2">
+            <div>
+              <label>حالت جمع / صرف فعل</label>
+              <input type="text" id="newPlural" dir="ltr" placeholder="die Entscheidungen" />
+            </div>
+            <div>
+              <label>مترادف‌ها (با کاما جدا کنید)</label>
+              <input type="text" id="newSynonyms" dir="ltr" placeholder="Beschluss, Wahl" />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div>
+              <label>متضادها (با کاما جدا کنید)</label>
+              <input type="text" id="newAntonyms" dir="ltr" placeholder="Unentschlossenheit" />
+            </div>
+            <div>
+              <label>جمله مثال</label>
+              <input type="text" id="newExample" dir="ltr" placeholder="Wir müssen eine Entscheidung treffen." />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary full-width">ذخیره کلمه</button>
+        </form>
+
+        <div id="importPanel" class="modal-panel">
+          <p class="import-hint">
+            می‌توانید آرایه‌ای از کلمات با فرمت JSON را اینجا وارد کنید تا به بانک واژگان اضافه شود:
+          </p>
+          <textarea id="importJsonArea" dir="ltr" rows="7" placeholder='[{"word":"Erfolg","article":"der","pos":"Nomen","level":"B1","meaning":"موفقیت","plural":"die Erfolge","synonyms":["Gelingen"],"antonyms":["Misserfolg"],"example":"Ich wünsche Ihnen viel Erfolg."}]'></textarea>
+          <button id="btnImportJson" class="btn btn-primary full-width">افزودن به بانک واژگان</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vocabulary Data Packs -->
+  <script src="data/vocab_a1.js"></script>
+  <script src="data/vocab_a1_part2.js"></script>
+  <script src="data/vocab_a2.js"></script>
+  <script src="data/vocab_a2_part2.js"></script>
+  <script src="data/vocab_b1.js"></script>
+  <script src="data/vocab_b1_part2.js"></script>
+  <script src="data/vocab_b2.js"></script>
+  <script src="data/vocab_b2_part2.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
